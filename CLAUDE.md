@@ -723,6 +723,21 @@ pipeline final, dejamos terminar todas las sesiones, todas"*. DO NOT TOUCH IT WI
     threw) → autoDispose: false; leaving the heat map reloaded the whole session (the view lost, the IFC out of the
     scene) → the scan's cloud set aside for the sheet and brought back (PotreeLoader.suspend / resume). ✓ USER
     2026-11-28, on the heat map in and out and the IFC ticked again: "ahora funciona bien".
+- ⭐ THE OVERVIEW VIDEO (USER 2026-11-28: "realizar un video similar al que te estoy subiendo, donde se muestren todas las
+  funcionalidades … en ingles, no debe ser mayor a un minuto treinta" / "vos agrega narracion con voz" / "del audio que te
+  comparto toma del segundo 58 en adelante" / "aclara todas las herramientas que tiene en texto, como lista" / "no debe ir
+  deletreado"; his verdict: "bien"): https://youtu.be/L9ZUFmofzpM (he uploaded it; its thumbnail heads README.md).
+  1:23 (the music from its second 58 to its end), 1080p, narrated in English by the app's own voice (Kokoro af_heart,
+  "Stack Build" said as a word — the app's voice still SPELLS "STAC": his to say whether it changes there too). Cut from
+  his 24-min recording (/workspace/video/12-28-04.mp4) + four shots of his earlier IN3 video (Segmentation Manager,
+  the 1.513 m distance, the spheres, the reference human) cropped so that no removed panel (Certificate & quality) shows.
+  Everything to make it again: /workspace/video/build/ — plan.json (every shot's source second), cards.py + render.mjs
+  (slides and captions as HTML, rendered by the pod's headless browser), build.py (ffmpeg; the music ducked under the
+  voice), voice/ (the narration lines). /workspace/video/ is `data` for the rebuild kit (not in the backup set).
+- THE REBUILD KIT WITHOUT THE TRIALS (USER 2026-11-28: "los del kit si a todo es que los elimines eh!!!" / "todo lo que
+  era de prueba y ya no se usa no debe quedar en el kit"): deleted the ViPE trials' hub caches (MoGe-2, MoGe-3,
+  Prior-Depth-Anything, UniDepth v2, DA3-GIANT, DA3 Metric-Large, MetricTrail, bert: ~15 GB), /workspace/moge3, AMB3R's
+  unread copy of dino_salad.ckpt and the local branch trial/vipe-concepts (on GitHub still); captured again, 91fb440.
 - THE CALIBRATION'S MEASUREMENTS ON THE MODEL ARE OFF BY DEFAULT (USER 2026-11-28: "no deben quedar ahi mostrados, de
   ultima que los pueda prender y apagar, pero no de forma permanente" / "en la de calibracion" / "cuando se muestran
   debe mostrar las lineas que se tomaron para calibrar o los planos"): a switch in the Calibration window shows them,
