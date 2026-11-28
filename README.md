@@ -11,6 +11,15 @@
   that copies that cloud — local, deterministic, and traceable to the pixel that produced every number.</em>
 </p>
 
+<p align="center">
+  <a href="https://youtu.be/L9ZUFmofzpM" title="STAC Build: from site video to digital twin (1:23, YouTube)">
+    <img src="https://img.youtube.com/vi/L9ZUFmofzpM/maxresdefault.jpg" alt="STAC Build: from site video to digital twin — watch the video on YouTube" width="720"/>
+  </a>
+  <br/>
+  <sub>▶ <a href="https://youtu.be/L9ZUFmofzpM">The overview video</a> (1:23): six real sites, AI segmentation, mesh, IFC,
+  scan vs BIM, the spatial assistant, calibration, tools, the projects map, export — what works today and what comes next.</sub>
+</p>
+
 ---
 
 ## Abstract
