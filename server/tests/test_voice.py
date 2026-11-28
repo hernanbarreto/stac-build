@@ -56,6 +56,11 @@ def test_the_configuration_is_typed_and_a_missing_key_fails_naming_it():
     ("fr", "Hauteur libre sous ceiling#141 : minimum 1.66 m, maximum 2.07 m sur 10 stations.",
      "Hauteur libre sous ceiling 141 : minimum 1,66 mètres, maximum 2,07 mètres sur 10 stations."),
     ("fr", "Le volume est 2.5 m³.", "Le volume est 2,5 mètres cubes."),
+    # the system's name as a word: the English voice would spell the capitals; the other two say it whole
+    ("en", "STAC Build is ready. Ask STAC.", "Stack Build is ready. Ask Stack."),
+    ("es", "STAC Build está listo.", "STAC Build está listo."),
+    ("fr", "STAC Build est prêt.", "STAC Build est prêt."),
+    ("en", "The STACK and stac_build stay as written.", "The STACK and stac build stay as written."),
 ])
 def test_a_written_answer_as_it_is_said(lang, written, said):
     assert spoken.say(written, lang) == said

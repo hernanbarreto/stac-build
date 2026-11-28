@@ -33,6 +33,12 @@ _NUM_UNIT = re.compile(rf"(?<![\w.,])({_NUM})\s?({_UNIT_ALT})(?![\w³²/])")
 _BY = {"es": " por ", "en": " by ", "fr": " par "}
 _MINUS = {"es": "menos ", "en": "minus ", "fr": "moins "}
 _POINT = {"es": ",", "en": ".", "fr": ","}          # the decimal mark each voice reads as a number
+# THE SYSTEM'S NAME IS SAID AS A WORD, NEVER SPELLED (USER 2026-11-28: "si, cambialo para que no lo deletree"). The
+# English voice reads a word in capitals as letters ("S-T-A-C"; the recogniser wrote it back as "SDAC"); written as
+# the word it sounds like, it says "Stack". The Spanish and French voices already say "STAC" as one word (measured:
+# their speech transcribed back as "Stack Build"), so their text is left as it is.
+_NAME = re.compile(r"\bSTAC\b")
+_NAME_SAID = {"en": "Stack"}
 
 
 def _number(text: str, lang: str) -> str:
@@ -71,6 +77,8 @@ def say(text: str, lang: str) -> str:
     # markdown and typography the voice would spell
     t = re.sub(r"[*_`]{1,3}([^*_`]+)[*_`]{1,3}", r"\1", t)
     t = t.replace("«", "").replace("»", "").replace("“", "").replace("”", "").replace('"', "")
+    if lang in _NAME_SAID:
+        t = _NAME.sub(_NAME_SAID[lang], t)
     # an object reference: fire_extinguisher#425 → fire extinguisher 425 ; #425 → 425
     t = re.sub(r"\b([A-Za-z][A-Za-z0-9_]*)#(\d+)\b", lambda m: f"{m.group(1).replace('_', ' ')} {m.group(2)}", t)
     t = re.sub(r"#(\d+)\b", r"\1", t)
