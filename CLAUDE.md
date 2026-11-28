@@ -728,7 +728,8 @@ pipeline final, dejamos terminar todas las sesiones, todas"*. DO NOT TOUCH IT WI
   comparto toma del segundo 58 en adelante" / "aclara todas las herramientas que tiene en texto, como lista" / "no debe ir
   deletreado"; his verdict: "bien"): https://youtu.be/L9ZUFmofzpM (he uploaded it; its thumbnail heads README.md).
   1:23 (the music from its second 58 to its end), 1080p, narrated in English by the app's own voice (Kokoro af_heart,
-  "Stack Build" said as a word — the app's voice still SPELLS "STAC": his to say whether it changes there too). Cut from
+  "Stack Build" said as a word — and since 172d093 the app's English voice too, his "si, cambialo para que no lo
+  deletree": voice/spoken.say writes "STAC" as "Stack" for English; es / fr already said it whole). Cut from
   his 24-min recording (/workspace/video/12-28-04.mp4) + four shots of his earlier IN3 video (Segmentation Manager,
   the 1.513 m distance, the spheres, the reference human) cropped so that no removed panel (Certificate & quality) shows.
   Everything to make it again: /workspace/video/build/ — plan.json (every shot's source second), cards.py + render.mjs
