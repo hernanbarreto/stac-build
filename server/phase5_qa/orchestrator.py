@@ -337,6 +337,9 @@ class SpatialQA:
         before any session is open) — it only cannot measure."""
         self.store_path = str(store_path) if store_path else None
         self.store = InstanceStore(store_path) if store_path else None
+        if self.store is not None:      # this store stays open between questions: its writes are folded as they are made
+            from phase5_qa.store_journal import keep_folded
+            keep_folded(self.store, store_path)
         # WHERE THE MEASUREMENTS RUN (semantic.chat.tools_device): with cuda the tools that read
         # points run in the chat's own tools process on the card (tools_worker) and this
         # process — the backend, which never touches the GPU — keeps a tool set that only reads

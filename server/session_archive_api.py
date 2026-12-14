@@ -34,6 +34,7 @@ arrived the upload is refused for what the manifest alone tells (not a session, 
 from __future__ import annotations
 
 import asyncio
+import os
 import re
 import secrets
 import threading
@@ -76,6 +77,18 @@ def reading(session_id: str) -> Optional[str]:
     return f"the session {session_id} is being downloaded as a ZIP: wait for it to end" if _READING.get(session_id) else None
 
 
+def reading_path(path) -> bool:
+    """Whether ``path`` lies inside a session that is being downloaded now (its files must stay as the download's
+    manifest listed them)."""
+    if _projects_dir is None:
+        return False
+    try:
+        rel = Path(os.path.abspath(str(path))).relative_to(os.path.abspath(str(_projects_dir)))
+    except ValueError:
+        return False
+    return bool(rel.parts) and bool(_READING.get(rel.parts[0]))
+
+
 def _manager(credentials: Optional[HTTPAuthorizationCredentials] = Depends(_security)) -> Dict[str, Any]:
     from auth import decode_token
     if not credentials:
@@ -106,7 +119,10 @@ def _free(session_id: str) -> Path:
 def _layout(session_id: str, scans: Optional[List[str]] = None) -> A.Layout:
     d = _free(session_id)
     try:
-        return A.Layout(d, session_id, A.manifest_of(d, session_id, _commit, scans))
+        # (a database's pending log is folded into it first — never under a download that is being read: its files
+        # must stay as its own manifest listed them)
+        return A.Layout(d, session_id, A.manifest_of(d, session_id, _commit, scans,
+                                                     fold_journals=not _READING.get(session_id)))
     except A.ArchiveError as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
 

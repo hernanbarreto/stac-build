@@ -41,6 +41,7 @@ import json
 import os
 import re
 import shutil
+import sqlite3
 import stat
 import struct
 import threading
@@ -63,6 +64,7 @@ BLOCK = 1 << 20
 SKIP_DIRS = {"__pycache__", ".ipynb_checkpoints", ".tiles"}
 SKIP_SUFFIXES = ("-shm", ".uploading", ".pyc")
 STAT_THREADS = 16                                             # (the volume is a network one: a file's stat is ~1 ms, in turn)
+JOURNAL_WAIT_S = 5.0                                          # (how long a database in the middle of a write is waited for)
 
 Progress = Optional[Callable[[int, int, str], None]]          # (bytes done, bytes total, what)
 
@@ -71,10 +73,46 @@ class ArchiveError(ValueError):
     """The session cannot be archived, or the ZIP is not a session — the message says why."""
 
 
+# ── a database's pending log ───────────────────────────────────────────────────────────────────
+def fold_journal(database: Path, wait_s: Optional[float] = None) -> bool:
+    """Fold a SQLite database's write-ahead log into the database and EMPTY it (a TRUNCATE checkpoint — what SQLite
+    itself does when the database's last connection closes). True when no pending log is left.
+
+    USER 2026-12-14 (Luvre's download refused over 41 kB the chat had written an hour before, and "close it and
+    download again" could not be done from the page — the chat's tools process holds the store open): "si" to the
+    download folding those changes itself. Nothing is decided here: a write that was committed is finished. False
+    when another process is in the middle of a read or a write of it for the whole wait."""
+    wait_s = JOURNAL_WAIT_S if wait_s is None else wait_s
+    wal = Path(str(database) + "-wal")
+    deadline = time.monotonic() + wait_s
+    try:
+        con = sqlite3.connect(str(database), timeout=max(0.1, wait_s))
+    except sqlite3.Error:
+        return False
+    try:
+        while True:
+            try:
+                busy = int(con.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0])
+            except sqlite3.Error:                              # (held by a writer, or not a database)
+                busy = 1
+            if not busy or time.monotonic() >= deadline:
+                break
+            time.sleep(0.1)
+    finally:
+        con.close()
+    try:
+        return wal.stat().st_size == 0
+    except FileNotFoundError:                                  # (ours was the last connection: SQLite removed the log)
+        return True
+
+
 # ── the tree ───────────────────────────────────────────────────────────────────────────────────
-def entries(project_dir: Path) -> List[Dict[str, Any]]:
+def entries(project_dir: Path, fold_journals: bool = False) -> List[Dict[str, Any]]:
     """Every file, link and EMPTY directory of the session, sorted — the manifest's entries:
-    {"p": path} + {"s": bytes, "m": mtime ns, "x": mode} | {"l": link target} | {"d": 1}."""
+    {"p": path} + {"s": bytes, "m": mtime ns, "x": mode} | {"l": link target} | {"d": 1}.
+    ``fold_journals``: a database whose write-ahead log holds committed changes gets them folded into it first
+    (fold_journal) — the download's way; without it, and when a database is in use for the whole wait, such a log
+    refuses the listing."""
     project_dir = Path(project_dir)
     if not (project_dir / "project.json").is_file():
         raise ArchiveError(f"{project_dir.name}: no project.json — not a session of this layout")
@@ -92,12 +130,27 @@ def entries(project_dir: Path) -> List[Dict[str, Any]]:
     except OSError as e:
         raise ArchiveError(f"{project_dir.name}: {e.filename} changed while the session was being listed — "
                            f"it is being written; try again when that ends") from e
+    gone = set()
+    if fold_journals:
+        for wal in [p for p in paths if p.endswith("-wal") and stat.S_ISREG(stats[p].st_mode) and stats[p].st_size]:
+            db = wal[:-len("-wal")]
+            if db not in stats or not stat.S_ISREG(stats[db].st_mode):
+                continue
+            fold_journal(Path(db))
+            for p in (db, wal):                                 # (the database grew by what the log held)
+                try:
+                    stats[p] = os.lstat(p)
+                except FileNotFoundError:
+                    gone.add(p)
+            gone.update(p for p in (db + "-shm",) if p in stats and not os.path.lexists(p))
     out: List[Dict[str, Any]] = []
     for root, names, has_dirs in walked:
         rel_root = os.path.relpath(root, project_dir)
         kept = 0
         for name in names:
             full = os.path.join(root, name)
+            if full in gone:
+                continue
             rel = os.path.normpath(os.path.join(rel_root, name)).replace(os.sep, "/")
             st = stats[full]
             if stat.S_ISLNK(st.st_mode):
@@ -110,7 +163,8 @@ def entries(project_dir: Path) -> List[Dict[str, Any]]:
                 if st.st_size == 0:
                     continue                                    # (an empty write-ahead log: SQLite makes it again)
                 raise ArchiveError(f"{project_dir.name}: {rel} holds changes not yet written into its database "
-                                   f"({st.st_size} bytes) — the session is being written; close it and download again")
+                                   f"({st.st_size} bytes) and the database is in use right now — ask for the download "
+                                   f"again in a moment")
             out.append({"p": rel, "s": st.st_size, "m": st.st_mtime_ns, "x": stat.S_IMODE(st.st_mode)})
             kept += 1
         if not has_dirs and not kept and rel_root != ".":
@@ -183,12 +237,13 @@ def _for_scans(project_dir: Path, listed: List[Dict[str, Any]], every: List[str]
     return out, {"project.json": text}
 
 
-def manifest_of(project_dir: Path, session_id: str, commit: str = "", scans: Optional[List[str]] = None) -> Dict[str, Any]:
+def manifest_of(project_dir: Path, session_id: str, commit: str = "", scans: Optional[List[str]] = None,
+                fold_journals: bool = False) -> Dict[str, Any]:
     """The session's manifest. ``scans``: only these scans of it (None: every one) — the manifest then
     carries ``rewritten`` ({path: text}), the files whose content in the archive is not the disk's
     (project.json without the scans left out): the ZIP stays a function of its manifest."""
     project_dir = Path(project_dir)
-    listed = entries(project_dir)
+    listed = entries(project_dir, fold_journals)
     every = scans_of(project_dir)
     kept, rewritten = every, None
     if scans is not None:

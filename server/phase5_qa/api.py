@@ -360,7 +360,8 @@ def _store_or_error(body: dict):
         return None, JSONResponse(
             {"error": "no instance store (pass store_path or session_id)"}, status_code=404)
     from phase_r.instance_store import InstanceStore
-    return InstanceStore(sp), None
+    from phase5_qa.store_journal import keep_folded
+    return keep_folded(InstanceStore(sp), sp), None     # (the chat's tools process may hold the store open: fold what is written)
 
 
 @router.post("/scene/objects")
@@ -482,7 +483,8 @@ def _volume_tool(body: dict, method: str):
         except tools_worker.ToolsWorkerError as e:
             return JSONResponse({"error": str(e)}, status_code=500)
     from phase_r.instance_store import InstanceStore
-    store = InstanceStore(sp)
+    from phase5_qa.store_journal import keep_folded
+    store = keep_folded(InstanceStore(sp), sp)
     try:
         t = SpatialTools(store, device=dev)
         try:

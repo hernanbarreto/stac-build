@@ -84,6 +84,9 @@ def _serve(conn, store_path: str, device: str, env: Dict[str, str], seed: int) -
         if msg.get("type") != "call":
             continue
         try:
+            # (a write of this tool is folded into the store's file after its commit — unless the session is being
+            # downloaded, which the backend knows and says with each call: phase5_qa/store_journal.py)
+            store.fold_after_write = bool(msg.get("fold", True))
             tools._inst_cache = None        # labels are read again: a rename is seen at once
             fn = impls.get(msg.get("tool"))
             if fn is None:
@@ -190,7 +193,9 @@ class _Worker:
             if not self.alive():
                 raise ToolsWorkerError("the chat's tools process is not running")
             try:
-                self._conn.send({"type": "call", "tool": tool, "kwargs": kwargs})
+                from phase5_qa.store_journal import fold_allowed
+                self._conn.send({"type": "call", "tool": tool, "kwargs": kwargs,
+                                 "fold": fold_allowed(self.store_path)})
             except (EOFError, OSError, ValueError) as e:
                 raise ToolsWorkerError(f"the chat's tools process is gone ({e})")
             msg = self._wait(self.timeout_s, f"tool {tool}")

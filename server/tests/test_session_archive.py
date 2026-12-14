@@ -688,3 +688,86 @@ def test_a_download_of_some_scans_is_still_a_whole_session(tmp_path):
     with pytest.raises(A.ArchiveError, match="at least one scan"):
         A.manifest_of(src, "site_a", scans=[])
 
+
+
+# ── a database's pending log (USER 2026-12-14: Luvre's download refused over what the chat had left in it) ──────
+def _pending_log(scan: Path):
+    """The store in write-ahead mode, held open by a holder that wrote into it and stays (the chat's tools process):
+    nobody is the database's last connection, so SQLite does not fold the log by itself."""
+    db = scan / "output" / "scene_r.db"
+    for suf in ("-wal", "-shm"):
+        Path(str(db) + suf).unlink(missing_ok=True)
+    holder = sqlite3.connect(db)
+    holder.execute("pragma journal_mode=wal")
+    holder.execute("insert into t values (?, ?)", (10_000, "written by the chat"))
+    holder.commit()
+    assert Path(str(db) + "-wal").stat().st_size > 0
+    return db, holder
+
+
+def test_the_listing_folds_a_pending_log_when_asked(tmp_path):
+    src = make_session(tmp_path)
+    db, holder = _pending_log(src / "scans" / "2026-01-02" / "src_default")
+    rel = "scans/2026-01-02/src_default/output/scene_r.db"
+    try:
+        with pytest.raises(A.ArchiveError, match="not yet written into its database"):
+            A.manifest_of(src, "site_a")                                  # (not asked to: refused, nothing touched)
+        assert Path(str(db) + "-wal").stat().st_size > 0
+        m = A.manifest_of(src, "site_a", fold_journals=True)              # the download's way — the holder still there
+        assert Path(str(db) + "-wal").stat().st_size == 0
+        e = {x["p"]: x for x in m["entries"]}
+        assert e[rel]["s"] == db.stat().st_size and e[rel]["m"] == db.stat().st_mtime_ns
+        assert rel + "-wal" not in e and rel + "-shm" not in e
+        assert holder.execute("select count(*) from t").fetchone() == (501,)   # … and the holder goes on as before
+    finally:
+        holder.close()
+    assert sqlite3.connect(db).execute("select b from t where a = 10000").fetchone() == ("written by the chat",)
+
+
+def test_a_database_in_the_middle_of_a_read_is_said_and_waited_for(tmp_path, monkeypatch):
+    monkeypatch.setattr(A, "JOURNAL_WAIT_S", 0.3)
+    src = make_session(tmp_path)
+    db, holder = _pending_log(src / "scans" / "2026-01-02" / "src_default")
+    reader = sqlite3.connect(db)
+    cur = reader.execute("select a from t")                               # a read left open on the state of now …
+    cur.fetchone()
+    holder.execute("insert into t values (?, ?)", (10_001, "after the reader began"))
+    holder.commit()                                                       # … and a write after it: it cannot be folded yet
+    try:
+        with pytest.raises(A.ArchiveError, match="in use right now"):
+            A.manifest_of(src, "site_a", fold_journals=True)
+    finally:
+        cur.close()
+        reader.close()
+    try:
+        assert A.manifest_of(src, "site_a", fold_journals=True)["files"]  # the reader gone: folded and listed
+        assert Path(str(db) + "-wal").stat().st_size == 0
+    finally:
+        holder.close()
+
+
+def test_a_session_the_chat_wrote_into_is_downloaded_through_the_routes(client):
+    c, projects, busy, log, R = client
+    db, holder = _pending_log(projects / "site_a" / "scans" / "2026-01-02" / "src_default")
+    wal = Path(str(db) + "-wal")
+    try:
+        assert c.get("/api/session_archive/site_a/plan").status_code == 200 and wal.stat().st_size == 0
+        holder.execute("insert into t values (?, ?)", (10_001, "and again"))
+        holder.commit()
+        t = c.post("/api/session_archive/site_a/ticket").json()
+        data = c.get(t["url"]).content
+        assert len(data) == t["zip_bytes"]
+        got = projects.parent / "from_the_zip.db"
+        got.write_bytes(zipfile.ZipFile(io.BytesIO(data)).read("site_a/scans/2026-01-02/src_default/output/scene_r.db"))
+        assert sqlite3.connect(got).execute("select count(*) from t").fetchone() == (502,)   # both writes are in the ZIP
+        # under a download that is being read nothing is folded (its files stay as its manifest listed them)
+        R._READING["site_a"] = 1
+        holder.execute("insert into t values (?, ?)", (10_002, "during a download"))
+        holder.commit()
+        assert R.reading_path(db) and not R.reading_path(projects / "site_b" / "x.db") and not R.reading_path("/tmp/x.db")
+        r = c.get("/api/session_archive/site_a/plan")
+        assert r.status_code == 409 and "in use right now" in r.json()["detail"] and wal.stat().st_size > 0
+        R._READING.clear()
+        assert c.get("/api/session_archive/site_a/plan").status_code == 200 and wal.stat().st_size == 0
+    finally:
+        holder.close()

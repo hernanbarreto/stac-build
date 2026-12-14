@@ -225,6 +225,12 @@ class InstanceStore:
         self.conn.executescript(_SCHEMA)
         self._migrate()
         self.conn.commit()
+        # A holder that STAYS OPEN (the chat, its tools process) keeps the write-ahead log alive: nobody is the
+        # database's last connection, so SQLite never folds the log by itself. With this set — True, or a callable
+        # asked at each write — a small interactive write is folded into the database file right after its commit
+        # (USER 2026-12-14, a session whose download was refused over 41 kB the chat had left in the log: "que el
+        # chat no deje estos problemas"). False: the pipeline's bulk writers, unchanged.
+        self.fold_after_write = False
 
     def deferred_commits(self):
         """A context in which the per-call ``commit()`` of every writer is deferred to ONE commit at the
@@ -257,6 +263,29 @@ class InstanceStore:
             finally:
                 store.conn = real
         return _ctx(self)
+
+    def fold_journal(self) -> bool:
+        """Fold the write-ahead log into the database file and EMPTY it (a TRUNCATE checkpoint — what SQLite does
+        by itself when a database's last connection closes). True when the log is empty afterwards. Nothing is done
+        inside an open transaction; when another connection is in the middle of a read or a write the log stays
+        and is folded at the next write, or by whoever needs the file whole (the session's download does it itself).
+        The database's content is the same before and after."""
+        if self.conn.in_transaction:
+            return False
+        try:
+            row = self.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+        except sqlite3.OperationalError:
+            return False
+        return bool(row) and int(row[0]) == 0
+
+    def _small_write_done(self) -> None:
+        """After the commit of a small interactive write (a note, a description, a volume): the log folded when
+        this store's holder asked for it (``fold_after_write``)."""
+        asked = self.fold_after_write
+        if callable(asked):
+            asked = asked()
+        if asked:
+            self.fold_journal()
 
     def _migrate(self) -> None:
         """Add columns introduced after a store was created (SQLite has no
@@ -545,6 +574,7 @@ class InstanceStore:
             (name, _blob(np.asarray(center, np.float32)), _blob(np.asarray(size, np.float32)),
              float(yaw_deg), CREATED_NS))
         self.conn.commit()
+        self._small_write_done()
         return int(cur.lastrowid)
 
     def get_user_volume(self, volume_id: int) -> dict | None:
@@ -582,11 +612,13 @@ class InstanceStore:
              float(yaw_deg) if yaw_deg is not None else float(v["yaw_deg"]),
              int(volume_id)))
         self.conn.commit()
+        self._small_write_done()
         return self.get_user_volume(volume_id)
 
     def delete_user_volume(self, volume_id: int) -> None:
         self.conn.execute("DELETE FROM user_volumes WHERE volume_id=?", (volume_id,))
         self.conn.commit()
+        self._small_write_done()
 
     def reconcile(self, keep_ids) -> dict:
         """Drop every instance the segmentation no longer has.
@@ -631,6 +663,7 @@ class InstanceStore:
         self.conn.execute("INSERT OR REPLACE INTO scene_meta (key,value) VALUES (?,?)",
                           (key, str(value)))
         self.conn.commit()
+        self._small_write_done()
 
     def get_meta(self, key: str) -> str | None:
         row = self.conn.execute("SELECT value FROM scene_meta WHERE key=?", (key,)).fetchone()

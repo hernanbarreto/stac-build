@@ -383,6 +383,20 @@ def test_the_tools_process_measures_and_ends(tmp_path, monkeypatch):
         with pytest.raises(tools_worker.ToolsWorkerError, match="TypeError"):
             tools_worker.call(sp, "get_clearance", dict(id1=1), device="cpu")
         assert tools_worker.status()["pid"] == pid               # it survives a tool's error
+        # a tool that WRITES (a volume) leaves nothing pending in the store's log — this process keeps the store
+        # open, so nothing else would fold it (USER 2026-12-14: "que el chat no deje estos problemas") …
+        from pathlib import Path
+        from phase5_qa import store_journal
+        wal = Path(sp + "-wal")
+        made = tools_worker.call(sp, "define_volume", dict(name="box", size=[1.0, 1.0, 1.0], center=[0.0, 0.5, 0.0],
+                                                           on_floor=False), device="cpu")
+        assert made["volume_id"] and wal.stat().st_size == 0
+        # … but while the session is being downloaded its files stay as they are
+        monkeypatch.setattr(store_journal, "fold_allowed", lambda _p: False)
+        tools_worker.call(sp, "define_volume", dict(name="box 2", size=[1.0, 1.0, 1.0], center=[2.0, 0.5, 0.0],
+                                                    on_floor=False), device="cpu")
+        assert wal.stat().st_size > 0
+        assert tools_worker.status()["pid"] == pid
     finally:
         assert tools_worker.stop("test done", log=said.append) is True
     assert tools_worker.status() == {"running": False}
