@@ -130,6 +130,20 @@ cloud only, replace). What it is, over §1's pipeline:
   cloud alone ≈ 2 min, ≈ 0.08 USD); THE CLOUD ≈ 6 MB A m² (the sessions' median), THE MESH ≈ 10 MB A m². Per
   100 m²: ≈ 8 h of the card, ≈ 17 USD, ≈ 0.6 GB of cloud and 1 GB of mesh. F2 and PointDiT were about 3 % of the
   time. The older clouds' weight is not corrected for the points PointDiT published.
+  ⭐ THE LEVEL OF DETAIL AGAINST THE DISTANCE (USER the same day: "si preguntan cual es el LOD (level of detail), y
+  si varia segun la distancia y como varia") — MEASURED on six sessions (400,000 points each: the distance to the
+  camera of the keyframe that published the point, its nearest neighbour in the whole cloud). TWO THINGS, not one:
+  (a) THE CLOUD'S DENSITY HARDLY VARIES — the spacing between points, median of the sessions: 3.6 – 3.8 mm from
+  0.5 to 4 m, 3.9 mm at 4 – 6 m, 4.0 at 6 – 8, 4.5 at 8 – 10, 4.8 at 10 – 12, 5.5 mm at 12 – 15 m (90 % of the points
+  under 4.5 mm near, under 10 mm at 12 – 15 m): the cleaner keeps one point per 5 mm cell and every surface is seen
+  by many keyframes. (b) THE DETAIL ONE VIEW RESOLVES GROWS WITH THE DISTANCE — the size of a pixel on the surface,
+  distance / focal, from each session's measured camera: 1.1 mm per metre at 576 x 1024 (focal 876 – 891 px: Luvre,
+  bufferStop, zaragoza, observatorio; 1.2 on grupo_electrogeno), 2.6 mm per metre on pccr 08-31 (a wider lens, 464 x
+  832, focal 380 px). TO QUOTE: about 5 mm of detail up to 4 – 5 m (the 5 mm cell is the floor), about 1 cm at 10 m,
+  about 1.7 cm at 15 m, nothing published beyond 15 m; the mesh's surface cells are 4.9 mm everywhere. Half of the
+  points are captured from under 2.1 – 2.5 m in the close sessions (pccr 08-31, bufferStop), 4.6 – 5.2 m (grupo,
+  Luvre), 8.2 – 8.3 m in the sheds. THIS IS SAMPLING, NOT ACCURACY: the depth's error against the distance was not
+  measured.
 
 ## 1 · ⭐⭐⭐⭐ THE FINAL PIPELINE — USER 2026-11-08 (11:20 CDMX), pccr, main 8cef74f
 *"la cobertura es muy buena, sin errores, sin duplicados, muy muy buen resultado, excelente, que quede este como
