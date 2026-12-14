@@ -75,6 +75,7 @@ import { CalibrationDialog, type CalibrationDraft, type CalMeasurement, type Cal
 import { EvaluationPanel } from './features/EvaluationPanel'
 import { PhysicsPanel } from './features/PhysicsPanel'
 import { ConsolePanel, JobsPanel, PropertiesPanel, type JobTask } from './features/DockPanels'
+import { uploadId, uploadInParts, uploadWhole, type UploadHandle, type UploadState } from './uploads'
 import { setScanContext } from './net/scanHeader'
 import { GlobePanel } from './features/globe/GlobePanel'
 import { fetchGeoProjects, removeGeoref, type GeoProject } from './features/globe/geo'
@@ -585,6 +586,22 @@ function App() {
   // server's check and extraction — one at a time
   const zipInputRef = useRef<HTMLInputElement>(null)
   const [sessionImport, setSessionImport] = useState<{ phase: 'uploading' | 'validating' | 'extracting'; pct: number; name: string } | null>(null)
+  // EVERY FILE GOING UP SAYS WHERE IT STANDS (USER 2026-12-14, an IFC sent twice because the page showed nothing:
+  // "deberia indicar si sube si no sube, si hay error, por que porcentaje va"): its state lives here, drawn in the
+  // BIM panel and in Jobs; the handle cancels it, the file is kept to retry it.
+  const [uploads, setUploads] = useState<UploadState[]>([])
+  const uploadHandles = useRef<Map<string, UploadHandle>>(new Map())
+  const uploadFiles = useRef<Map<string, File>>(new Map())
+  const trackUpload = useCallback((s: UploadState) => {
+    setUploads(prev => (prev.some(u => u.id === s.id) ? prev.map(u => (u.id === s.id ? s : u)) : [...prev, s]))
+  }, [])
+  const uploadsLive = uploads.filter(u => u.phase === 'uploading' || u.phase === 'retrying' || u.phase === 'processing').length
+  useEffect(() => {                                   // leaving the page stops what is going up: the browser asks first
+    if (!uploadsLive) return
+    const ask = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = '' }
+    window.addEventListener('beforeunload', ask)
+    return () => window.removeEventListener('beforeunload', ask)
+  }, [uploadsLive])
   const sessionImportJob = useRef<{ job: string | null; cancelled: boolean } | null>(null)
   const sessionZipName = useRef<string | undefined>(undefined)   // another name for the session the ZIP brings
   const [scansList, setScansList] = useState<{ date: string; source: string; key: string; frame_count: number; has_output: boolean; recon_state?: string; cached_chunks?: number }[]>([])
@@ -1169,28 +1186,26 @@ function App() {
     const sessionId = pendingVideoSession.current
     pendingVideoSession.current = null
     if (!sessionId || !token) return
+    const id = uploadId('video', sessionId, file.name)
+    if (uploadHandles.current.has(id)) { setStatusMessage(tt('uploads.already', { name: file.name })); return }
     setExtractingSessions(prev => ({ ...prev, [sessionId]: 0 }))
-    setStatusMessage(tt('video.uploading', { name: file.name }))
-    try {
-      const formData = new FormData()
-      formData.append('file', file)
-      const res = await fetch(`/api/sessions/${sessionId}/video/upload`, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` },
-        body: formData,
-      })
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
-        setExtractingSessions(prev => { const n = { ...prev }; delete n[sessionId]; return n })
-        setStatusMessage(tt('video.uploadFailed', { detail: err.detail || `HTTP ${res.status}` }))
-        return
-      }
+    setStatusMessage(tt('uploads.started', { name: file.name }))
+    // its progress, speed and time left are in Jobs (the route takes the video whole: a cut upload starts again)
+    uploadFiles.current.set(id, file)
+    const handle = uploadWhole('video', sessionId, file, `/api/sessions/${sessionId}/video/upload`,
+      { 'Authorization': `Bearer ${token}` }, trackUpload)
+    uploadHandles.current.set(id, handle)
+    const last = await handle.done
+    uploadHandles.current.delete(id)
+    if (last.phase === 'done') {
+      setStatusMessage(tt('uploads.videoDone', { name: file.name }))
       pollVideoExtraction(sessionId)
-    } catch (err: any) {
-      setExtractingSessions(prev => { const n = { ...prev }; delete n[sessionId]; return n })
-      setStatusMessage(tt('video.uploadFailed', { detail: err?.message ?? err }))
+      return
     }
-  }, [token, pollVideoExtraction])
+    setExtractingSessions(prev => { const n = { ...prev }; delete n[sessionId]; return n })
+    setStatusMessage(last.phase === 'cancelled' ? tt('uploads.videoCancelled', { name: file.name })
+      : tt('video.uploadFailed', { detail: last.detail === 'network' || last.detail === 'timeout' ? tt('uploads.failedNetwork') : last.detail ?? '' }))
+  }, [token, pollVideoExtraction, trackUpload])
 
   const refreshFloorLevel = useCallback(async (sessionId: string) => {
     try {
@@ -2572,6 +2587,53 @@ function App() {
     }
   }, [bimModels, bimAvailable, loadBimModel, report, t])
   /** delete one BIM model from the server; `confirmed`: already confirmed (STAC's spoken confirmation) */
+  // AN IFC GOES UP IN PARTS (bim_upload_api.py): what the server holds is asked first, so the same file sent again —
+  // a retry, a reload, a second window — goes on from there; its state is drawn in the BIM panel and in Jobs.
+  const startIfcUpload = useCallback((file: File, sessionId: string | null = activeSessionRef.current) => {
+    if (!sessionId || !token) return
+    const id = uploadId('ifc', sessionId, file.name)
+    if (uploadHandles.current.has(id)) { report(t('uploads.already', { name: file.name }), 'warn'); return }
+    uploadFiles.current.set(id, file)
+    const base = `/api/sessions/${encodeURIComponent(sessionId)}/bim_upload`
+    const handle = uploadInParts('ifc', sessionId, file, { open: `${base}/open`, part: `${base}/part`, finish: `${base}/finish`, cancel: base },
+      { 'Authorization': `Bearer ${token}` }, trackUpload)
+    uploadHandles.current.set(id, handle)
+    setStatusMessage(t('uploads.started', { name: file.name }))
+    void handle.done.then(async last => {
+      uploadHandles.current.delete(id)
+      if (last.phase === 'failed') {
+        report(t('bim.uploadFailed', { detail: last.detail === 'network' || last.detail === 'timeout' ? t('uploads.failedNetwork') : last.detail ?? '' }), 'err')
+        return
+      }
+      if (last.phase !== 'done') return
+      uploadFiles.current.delete(id)
+      if (activeSessionRef.current !== sessionId) { report(t('bim.uploadedLoading', { name: file.name }), 'ok'); return }   // (another session is on screen: it is listed when this one opens)
+      setStatusMessage(t('bim.uploadedLoading', { name: file.name }))
+      const item = { name: file.name, url: `/api/sessions/${sessionId}/bim/${file.name}` }
+      // a model uploaded again: its former tiles leave the scene, the new version's come
+      viewportRef.current?.removeBIMGroup(file.name)
+      setBimModels(prev => prev.filter(m => m.filename !== file.name))
+      bimHiddenRef.current = bimHiddenRef.current.filter(n => n !== file.name)
+      setBimHidden(bimHiddenRef.current)
+      setBimAvailable(prev => (prev.some(m => m.name === file.name) ? prev : [...prev, item]))
+      const result = await loadBimModel(item)
+      if (result) report(t('bim.loaded', { name: file.name, n: result.group.userData.parts ?? result.group.children.length }), 'ok')
+      connectToServer()
+    })
+  }, [token, report, t, trackUpload, loadBimModel, connectToServer])
+  const cancelUpload = useCallback((id: string) => { uploadHandles.current.get(id)?.cancel() }, [])
+  const dismissUpload = useCallback((id: string) => {
+    uploadFiles.current.delete(id)
+    setUploads(prev => prev.filter(u => u.id !== id))
+  }, [])
+  const retryUpload = useCallback((id: string) => {
+    const file = uploadFiles.current.get(id)
+    const u = uploads.find(x => x.id === id)
+    if (!file || !u || uploadHandles.current.has(id)) return
+    if (u.kind === 'ifc') startIfcUpload(file, u.sessionId)
+    else { pendingVideoSession.current = u.sessionId; void handleVideoSelected(file) }
+  }, [uploads, startIfcUpload, handleVideoSelected])
+
   const deleteIfc = useCallback(async (filename: string, confirmed = false): Promise<boolean> => {
     if (!activeSession || !token) return false
     const ok = confirmed || await confirmDanger(t('bim.deleteMessage', { name: filename }), t('bim.deleteTitle'))
@@ -3541,7 +3603,7 @@ function App() {
     return scans.length ? scans.map(([scan, s]) => ({ session: sid, scan: scan as string | undefined, status: s.status, position: s.queue_position }))
       : [{ session: sid, scan: g.scan_key, status: g.status, position: g.queue_position }]
   })
-  const jobCount = pipelineQueue.length + activeTasks.length + Object.keys(extractingSessions).length
+  const jobCount = pipelineQueue.length + activeTasks.length + Object.keys(extractingSessions).length + uploadsLive
   const activityBottom: ActivityItem[] = [
     { id: 'team', icon: <Users aria-hidden />, label: t('team.title'), active: layout.state.leftTab === 'team', onClick: () => layout.toggleLeftTab('team') },
     { id: 'console', icon: <Monitor aria-hidden />, label: t('dock.console'), shortcut: 'Mod+`', badge: jobCount || undefined, active: consoleOpen, onClick: () => setConsoleOpen(!consoleOpen) },
@@ -3748,26 +3810,9 @@ function App() {
                     onToggleVisibility={(names, v) => viewportRef.current?.toggleBIMVisibility(names, v)}
                     onSelectElement={names => viewportRef.current?.highlightBIMElement(names)}
                     onSetOpacity={(names, o) => viewportRef.current?.setBIMOpacity(names, o)}
-                    onUploadIFC={async file => {
-                      if (!activeSession || !token) return
-                      const formData = new FormData(); formData.append('file', file)
-                      try {
-                        const res = await fetch(`/api/sessions/${activeSession}/bim/upload`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: formData })
-                        if (res.ok) {
-                          setStatusMessage(t('bim.uploadedLoading', { name: file.name }))
-                          const item = { name: file.name, url: `/api/sessions/${activeSession}/bim/${file.name}` }
-                          // a model uploaded again: its former tiles leave the scene, the new version's come
-                          viewportRef.current?.removeBIMGroup(file.name)
-                          setBimModels(prev => prev.filter(m => m.filename !== file.name))
-                          bimHiddenRef.current = bimHiddenRef.current.filter(n => n !== file.name)
-                          setBimHidden(bimHiddenRef.current)
-                          setBimAvailable(prev => (prev.some(m => m.name === file.name) ? prev : [...prev, item]))
-                          const result = await loadBimModel(item)
-                          if (result) report(t('bim.loaded', { name: file.name, n: result.group.userData.parts ?? result.group.children.length }), 'ok')
-                          connectToServer()
-                        } else report(t('bim.uploadFailed', { detail: (await res.json()).detail }), 'err')
-                      } catch (err: any) { report(t('bim.uploadFailed', { detail: err.message }), 'err') }
-                    }}
+                    onUploadIFC={file => startIfcUpload(file)}
+                    uploads={uploads.filter(u => u.kind === 'ifc' && u.sessionId === activeSession)}
+                    onCancelUpload={cancelUpload} onRetryUpload={retryUpload} onDismissUpload={dismissUpload}
                     onDeleteIFC={deleteIfc} />
                 )}
               </div>
@@ -3993,7 +4038,8 @@ function App() {
                 console: <ConsolePanel logs={consoleLogs} />,
                 jobs: <JobsPanel pipeline={pipelineRunning ? { session_id: pipelineRunning.session_id, status: pipelineRunning.status, stages: pipelineStages } : null} onCancelPipeline={handlePipelineCancel}
                   queue={pipelineQueue.filter(q => !(pipelineRunning && q.status === 'running' && q.session === pipelineRunning.session_id))}
-                  resume={resumeBusy ? resumeProgress : null} extracting={extractingSessions} tasks={activeTasks} onCancelExport={cancelExport} />,
+                  resume={resumeBusy ? resumeProgress : null} extracting={extractingSessions} tasks={activeTasks} onCancelExport={cancelExport}
+                  uploads={uploads} onCancelUpload={cancelUpload} onRetryUpload={retryUpload} onDismissUpload={dismissUpload} />,
                 timeline: <ScansPanel variant="timeline" sessionId={activeSession} scans={projectScans} activeScanKey={activeScanTab}
                   onOpenScan={sc => activeSession && openScanFromTree(activeSession, sc)} onSetReference={sc => activeSession && setReference(activeSession, sc)} />,
                 evaluation: <EvaluationPanel />,

@@ -1710,5 +1710,26 @@
     "needScan": "Tick at least one scan.",
     "run": "Download {@session}",
     "started": "The download started: the browser shows its progress and can resume it if it is cut."
+  },
+  "uploads": {
+    "rateKb": "{n} kB/s",
+    "rateMb": "{n} MB/s",
+    "of": "{sent} of {total}",
+    "left": "{time} left",
+    "measuring": "measuring the speed…",
+    "uploading": "Uploading",
+    "resumed": "Uploading — resumed: {size} were already on the server",
+    "retrying": "Connection lost — trying again in {seconds} s (attempt {n})",
+    "retryingNow": "Connection lost — trying again (attempt {n})",
+    "processing": "Received — the server is preparing it",
+    "done": "Uploaded",
+    "cancelled": "Cancelled — nothing of it was kept",
+    "failed": "Failed: {detail}",
+    "failedNetwork": "The connection was lost and did not come back. Retry goes on from what the server already has.",
+    "already": "{name} is already being uploaded — its progress is shown in the panel",
+    "started": "Uploading {name} — its progress is in the panel and in Jobs",
+    "section": "Uploads",
+    "videoDone": "Video {name} uploaded — extracting its frames",
+    "videoCancelled": "Upload of {name} cancelled"
   }
 }

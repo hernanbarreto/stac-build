@@ -1710,5 +1710,26 @@
     "needScan": "Cochez au moins un scan.",
     "run": "Télécharger la {@session}",
     "started": "Le téléchargement a commencé : le navigateur montre sa progression et peut le reprendre s’il est coupé."
+  },
+  "uploads": {
+    "rateKb": "{n} ko/s",
+    "rateMb": "{n} Mo/s",
+    "of": "{sent} sur {total}",
+    "left": "reste {time}",
+    "measuring": "mesure de la vitesse…",
+    "uploading": "Envoi en cours",
+    "resumed": "Envoi en cours — repris : {size} étaient déjà sur le serveur",
+    "retrying": "Connexion perdue — nouvel essai dans {seconds} s (essai {n})",
+    "retryingNow": "Connexion perdue — nouvel essai (essai {n})",
+    "processing": "Reçu — le serveur le prépare",
+    "done": "Envoyé",
+    "cancelled": "Annulé — rien n'a été conservé",
+    "failed": "Échec : {detail}",
+    "failedNetwork": "La connexion a été perdue et n'est pas revenue. Réessayer reprend à partir de ce que le serveur a déjà.",
+    "already": "{name} est déjà en cours d'envoi — sa progression est dans le panneau",
+    "started": "Envoi de {name} — sa progression est dans le panneau et dans Jobs",
+    "section": "Envois",
+    "videoDone": "Vidéo {name} envoyée — extraction de ses images",
+    "videoCancelled": "Envoi de {name} annulé"
   }
 }

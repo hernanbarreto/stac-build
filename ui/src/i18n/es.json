@@ -1710,5 +1710,26 @@
     "needScan": "Tildá al menos un escaneo.",
     "run": "Descargar {@session}",
     "started": "La descarga empezó: el navegador muestra el avance y puede reanudarla si se corta."
+  },
+  "uploads": {
+    "rateKb": "{n} kB/s",
+    "rateMb": "{n} MB/s",
+    "of": "{sent} de {total}",
+    "left": "faltan {time}",
+    "measuring": "midiendo la velocidad…",
+    "uploading": "Subiendo",
+    "resumed": "Subiendo — reanudada: {size} ya estaban en el servidor",
+    "retrying": "Se perdió la conexión — reintento en {seconds} s (intento {n})",
+    "retryingNow": "Se perdió la conexión — reintentando (intento {n})",
+    "processing": "Recibido — el servidor lo está preparando",
+    "done": "Subido",
+    "cancelled": "Cancelada — no quedó nada guardado",
+    "failed": "Falló: {detail}",
+    "failedNetwork": "Se perdió la conexión y no volvió. Reintentar continúa desde lo que el servidor ya tiene.",
+    "already": "{name} ya se está subiendo — su avance está en el panel",
+    "started": "Subiendo {name} — su avance está en el panel y en Jobs",
+    "section": "Subidas",
+    "videoDone": "Video {name} subido — extrayendo sus cuadros",
+    "videoCancelled": "Subida de {name} cancelada"
   }
 }

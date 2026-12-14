@@ -17,6 +17,8 @@ import { Checkbox, SearchInput, Slider } from './ui/Field'
 import { Badge } from './ui/Badge'
 import { EmptyState } from './ui/EmptyState'
 import { useFmt, useT } from '../i18n'
+import type { UploadState } from '../uploads'
+import { UploadRows } from '../features/UploadRows'
 
 export interface BIMNavigatorProps {
   models: IFCLoadResult[]
@@ -25,6 +27,11 @@ export interface BIMNavigatorProps {
   onSelectElement: (meshNames: string[]) => void
   onSetOpacity: (meshNames: string[], opacity: number) => void
   onUploadIFC: (file: File) => void
+  /** the IFCs going up into this session, each with its state, and what can be done with one */
+  uploads?: UploadState[]
+  onCancelUpload?: (id: string) => void
+  onRetryUpload?: (id: string) => void
+  onDismissUpload?: (id: string) => void
   /** the project's IFC models, listed at the session's open and NOT loaded (USER 2026-11-24: "que solo se vea si el
    *  usuario lo elige, para que no demore la carga"): ticked = loaded and shown */
   available?: { name: string; loaded: boolean; visible: boolean; loading: boolean }[]
@@ -60,7 +67,7 @@ function typeIcon(type: string): ReactNode {
   return <Box aria-hidden />
 }
 
-export default function BIMNavigator({ models, userRole, onToggleVisibility, onSelectElement, onSetOpacity, onUploadIFC, onDeleteIFC, available = [], onToggleModel }: BIMNavigatorProps) {
+export default function BIMNavigator({ models, userRole, onToggleVisibility, onSelectElement, onSetOpacity, onUploadIFC, onDeleteIFC, uploads = [], onCancelUpload, onRetryUpload, onDismissUpload, available = [], onToggleModel }: BIMNavigatorProps) {
   const t = useT()
   const fmt = useFmt()
   const [searchText, setSearchText] = useState('')
@@ -208,7 +215,7 @@ export default function BIMNavigator({ models, userRole, onToggleVisibility, onS
   return (
     <Panel title={t('bim.title')} subtitle={totalElements > 0 ? t.plural('bim.elements', totalElements) : undefined}
       toolbar={<SearchInput size="sm" value={searchText} onChange={e => setSearchText(e.target.value)} onClear={() => setSearchText('')} placeholder={t('bim.search')} />}
-      isEmpty={models.length === 0 && available.length === 0}
+      isEmpty={models.length === 0 && available.length === 0 && uploads.length === 0}
       empty={<EmptyState icon={<Building2 aria-hidden />} title={t('bim.emptyTitle')} description={isAdmin ? t('bim.emptyDescAdmin') : t('bim.emptyDesc')}
         action={isAdmin ? <Button variant="primary" icon={<Upload aria-hidden />} onClick={() => fileInputRef.current?.click()}>{t('bim.loadIfc')}</Button> : undefined} />}
       footer={isAdmin ? (
@@ -217,6 +224,12 @@ export default function BIMNavigator({ models, userRole, onToggleVisibility, onS
           <input ref={fileInputRef} type="file" accept=".ifc" className="stac-hidden" onChange={e => { const f = e.target.files?.[0]; if (f) { onUploadIFC(f); e.target.value = '' } }} />
         </>
       ) : undefined}>
+      {/* AN IFC GOING UP says where it stands, here where it was sent from (USER 2026-12-14) */}
+      {uploads.length > 0 && (
+        <Section flush title={t('uploads.section')}>
+          <UploadRows uploads={uploads} onCancel={id => onCancelUpload?.(id)} onRetry={id => onRetryUpload?.(id)} onDismiss={id => onDismissUpload?.(id)} />
+        </Section>
+      )}
       {/* THE PROJECT'S MODELS: ticked = loaded and shown (none is loaded when the session opens — USER 2026-11-24) */}
       {available.length > 0 && (
         <Section flush title={t('bim.projectModels')}>

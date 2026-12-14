@@ -5157,6 +5157,23 @@ def _code_commit() -> str:
 
 
 session_archive_api.configure(PROJECTS_DIR, busy=_archive_busy, audit_log=_audit_log, commit=_code_commit())
+
+
+# An IFC uploaded in parts, resumed where it was cut, its progress known to the page (USER 2026-12-14: "deberia
+# indicar si sube si no sube, si hay error, por que porcentaje va") — bim_upload_api.py
+import bim_upload_api
+def _ifcs_dir_of(session_id: str) -> Optional[Path]:
+    ctx = _ctx(session_id)
+    return ctx.ifcs_dir if ctx.session_dir.exists() else None
+
+
+def _ifc_uploaded(ifcs_dir: Path, name: str) -> None:
+    from bim import ifc_tiles                       # the viewer's tiles of it start now, in their own process
+    ifc_tiles.ensure(ifcs_dir, name)
+
+
+bim_upload_api.configure(_ifcs_dir_of, busy=session_archive_api.reading, on_uploaded=_ifc_uploaded)
+app.include_router(bim_upload_api.router)
 _left = session_archive_api.discard_leftovers()
 if _left:
     print(f"[archive] removed {_left} leftover(s) of an upload a restart cut short", flush=True)

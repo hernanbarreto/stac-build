@@ -13,6 +13,8 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { KeyValue, Section, Stack } from '../components/ui/Panel'
 import { Badge, ColorDot } from '../components/ui/Badge'
 import { useFmt, useT } from '../i18n'
+import type { UploadState } from '../uploads'
+import { UploadRows } from './UploadRows'
 
 export interface LogEntry { ts: string; level: string; msg: string }
 
@@ -49,14 +51,25 @@ export interface JobsState {
   /** stop a session's running export — the one task that is stopped from here (USER 2026-11-19: "deberia figurar
    *  en jobs, y poder cancelarse o dejarla continuar") */
   onCancelExport: (session: string) => void
+  /** every file going up from this page, of every session, with its state (USER 2026-12-14: "deberia indicar si sube
+   *  si no sube, si hay error, por que porcentaje va") */
+  uploads: UploadState[]
+  onCancelUpload: (id: string) => void
+  onRetryUpload: (id: string) => void
+  onDismissUpload: (id: string) => void
 }
 
 export function JobsPanel(j: JobsState) {
   const t = useT()
-  const any = j.pipeline || j.queue.length || j.resume || Object.keys(j.extracting).length || j.tasks.length
+  const any = j.pipeline || j.queue.length || j.resume || Object.keys(j.extracting).length || j.tasks.length || j.uploads.length
   return (
     <div className="stac-jobs">
       {!any && <EmptyState compact icon={<ListTodo aria-hidden />} title={t('jobs.empty')} description={t('jobs.emptyDesc')} />}
+      {j.uploads.length > 0 && (
+        <Section title={t('uploads.section')} flush>
+          <UploadRows uploads={j.uploads} showSession onCancel={j.onCancelUpload} onRetry={j.onRetryUpload} onDismiss={j.onDismissUpload} />
+        </Section>
+      )}
       {j.pipeline && (
         <Section title={t('jobs.pipeline', { session: j.pipeline.session_id ?? '' })} flush actions={
           j.pipeline.status === 'running' ? <Button size="sm" variant="danger" icon={<Ban aria-hidden />} onClick={j.onCancelPipeline}>{t('common.cancel')}</Button>
