@@ -72,6 +72,19 @@ cloud only, replace). What it is, over §1's pipeline:
   1129 masklets → 335 objects over 99.45 % of the points; the floor step 0.93° / −15.9 cm (the cloud came out
   standing), epoch 3. GenRecon on his order (confidence 0, 2.5 m · 3 pts, 119 cubes) in 1851.8 s: raw 7,544,873
   faces, textured 564 MB (74.8 % of the covered texels photographed), 137 tile files, VRAM peak 13.3 GB.
+- ⭐ A SESSION OF ONE CUBE RECONSTRUCTS (USER 2026-12-14, his new session Luvre — 311 frames, 60 keyframes, a 3.6 m
+  walk, ONE cube — stopped at the chain's start: "chunk_graph.json is missing — without F2 the tolerance of F5's
+  anchors is the tie's seams'"; told that his 2026-11-21 design had "two cubes at least": "nunca debe fallar" /
+  "resolverlo aunque haya un solo cubo, si entra no tenemos que generar más cubos al pedo"). NO SECOND CUBE IS
+  MADE. `precision/tie_tolerance.py`: with no cube seam, F5's anchor tolerance is the same measure (the same
+  cameras reconstructed twice, what is left over the distance they span) from what the session did measure —
+  (1) `walk_seams`: the I3 walk's own seams (intake/walk.json): each window's shared keyframes' median centre
+  disagreement over the span they cover, the median over the seams; (2) `cube_against_walk`, when the walk is one
+  window too: the cube's cameras fitted onto the walk's with one similarity, the median left over the walk's span.
+  Several cubes: the rule and its gauge.json unchanged (grupo_electrogeno's document identical). MEASURED on the
+  six sessions, walk seams | cube seams: bufferStop 1.41 | 1.90 %, grupo_electrogeno 0.92 | 0.36, observatorio
+  1.43 | 0.82, pccr 08-24 2.06 | 0.98, pccr 08-31 1.48 | 1.02, zaragoza 1.28 | 0.66 — the same order. Luvre:
+  0.88 % (its five seams 0.7–1.5 %). 5 tests. Luvre relaunched with replace OFF and his segmentation choice.
 
 ## 1 · ⭐⭐⭐⭐ THE FINAL PIPELINE — USER 2026-11-08 (11:20 CDMX), pccr, main 8cef74f
 *"la cobertura es muy buena, sin errores, sin duplicados, muy muy buen resultado, excelente, que quede este como
