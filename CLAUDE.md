@@ -144,6 +144,29 @@ cloud only, replace). What it is, over §1's pipeline:
   points are captured from under 2.1 – 2.5 m in the close sessions (pccr 08-31, bufferStop), 4.6 – 5.2 m (grupo,
   Luvre), 8.2 – 8.3 m in the sheds. THIS IS SAMPLING, NOT ACCURACY: the depth's error against the distance was not
   measured.
+  ⭐ THE SAMPLING IS NOT THE PRECISION — HIS OBJECTION, MEASURED (USER the same day: "el LOD es de 5mm a 5m … pero
+  con un error del 3% … no dirian que el LOD esta dentro del rango de error de medicion?" / "decimos LOD 5mm a 5m
+  pero la precision es otra" / "yo aclararia todo"). He is right: "5 mm" is the spacing of the points; a surface in
+  the cloud is a sheet thicker than that. FOUR FIGURES, EACH WITH ITS NAME, never "LOD" alone:
+  (1) SAMPLING — the point spacing above: ~4 mm (5.5 mm at 15 m).
+  (2) LOCAL PRECISION, the surface's noise — measured on six sessions (120,000 points each; every cloud point
+  within 4 cm of the sample, up to 256; the spread across the patch's own plane, 1 sigma): on the patches that are
+  ONE clean sheet (7 – 18 % of them; 51 % on Luvre) 3.5 – 4.0 mm at 1 – 6 m, 4.4 – 4.7 at 6 – 12 m, 5.1 mm at
+  12 – 15 m; on EVERY patch of surface (edges, corners, curves and second layers in it) 6.6 – 8.1 mm up to 8 m,
+  8.3 – 10.1 mm at 8 – 15 m (90 % under 8.4 – 14.6 mm). 256 points lie within ~2.4 – 3.4 cm where one 5 mm layer
+  would hold ~70: a surface is about three cells thick — A SHEET OF 1 – 2 cm. What is reliably told apart is
+  therefore ~1 – 2 cm, not 5 mm (the assistant's reading of those figures; the first version of this measurement,
+  on 1.5 cm patches, was biased low by its own filter and was thrown away).
+  (3) FLATNESS OVER A WHOLE SCAN — the pipeline's own floor figures (cloud_metrics.json, 1 m cells): the layer
+  inside a cell (p90 − p10) 1.2 cm Luvre, 1.7 grupo_electrogeno, 3.9 pccr 08-31; the waves between cells 4.3 cm
+  (grupo_electrogeno, 79 m²), 11.9 cm (pccr 08-31, 69 m²), 19.9 cm (Luvre, a floor seen in patches); zaragoza,
+  observatorio and bufferStop hold real relief (rails, a pit, ballast: 21 / 21 / 49 cm) — not a flat reference.
+  (4) THE SCALE, the one figure against a REAL length — grupo_electrogeno, his two tape measures of 2026-11-28:
+  the cloud came out 3.28 % small (the factor applied: 1.0328); after it, 1.340 m reads 1.329 m (−10.6 mm, 0.8 %)
+  and 3.800 m reads 3.804 m (+3.7 mm, 0.1 %) — the two measures the factor was fitted on, NOT an independent check.
+  TO QUOTE: points every ~4 – 5 mm; reliable detail ~1 – 2 cm; a measured length within ~1 % once calibrated with
+  one known length, ~3 % without. NOT MEASURED: any session against an independent survey (laser, total station);
+  a calibrated session's error on lengths that were not used to calibrate.
 
 ## 1 · ⭐⭐⭐⭐ THE FINAL PIPELINE — USER 2026-11-08 (11:20 CDMX), pccr, main 8cef74f
 *"la cobertura es muy buena, sin errores, sin duplicados, muy muy buen resultado, excelente, que quede este como
