@@ -96,6 +96,33 @@ cloud only, replace). What it is, over §1's pipeline:
   que buscamos la estatua y la estatua ahí esta" — the target is there; a background left out by the range and
   by the vote's witnesses is NOT a defect (as zaragoza's). The second fallback (`cube_against_walk`) has run on
   no real session.
+- ⭐ TIME, COST AND WEIGHT PER SQUARE METRE (USER 2026-12-14: "Por si nos hacen esta pregunta quiero que saques estos
+  datos. Cuando tarda y por ende cuánto cuesta por metro cuadrado y además cuánto pesa la nube y la malla por metro
+  cuadrado. Tengamos ese dato. Estímalo de lo que ya tenemos en las sesiones") — AN ESTIMATE from the seven sessions
+  on disk, read only. THE SQUARE METRE = the plan area the published cloud covers (10 cm cells of the levelled
+  cloud holding ≥ 5 points; ≥ 1 or ≥ 20 moves it under 5 %) — not a building's floor area. THE TIME = the card's
+  wall time of the runs AS THEY HAPPENED (the files' dates, the task manager's totals, each step's timing file):
+  video → cloud; + VLM / SAM3 / rounds / projection / floor; + GenRecon. THE COST = the pod's price alone,
+  2.09 USD an hour (asked of the provider for this pod, A100 80 GB on demand, 2026-12-14): no storage, no people.
+  THE WEIGHT = file lengths: the cloud as its PLY (27 bytes a point), the textured mesh as its GLB.
+      session (m² · keyframes · video s)   cloud alone        cloud + segments + mesh     cloud   mesh
+                                           min/m²  USD/m²     hours  min/m²  USD/m²       MB/m²   MB/m²
+      Luvre             (16 ·   60 ·  10)   1.1    0.04        1.1    4.2    0.15          2.8    13.0
+      bufferStop        (16 ·  174 ·  31)   3.4    0.12        1.9    7.2    0.25          6.4     9.8
+      pccr 2026-08-31   (69 ·  547 ·  51)   2.2    0.08        9.0    7.8    0.27          7.4    13.1
+      grupo_electrogeno (79 ·  390 ·  72)   1.8    0.06        4.1    3.1    0.11          6.0     7.1
+      zaragoza         (136 ·  279 ·  51)   0.7    0.02        4.5    2.0    0.07          4.6     9.8
+      observatorio     (164 ·  195 ·  37)   0.3    0.01        3.3    1.2    0.04          3.9     9.1
+      pccr 2026-08-24  (256 · 2765 · 228)   4.8    0.17       39.7    9.3    0.32         12.1     9.8
+  The seven together (735 m², 63.6 h, 133 USD): cloud alone 2.4 min and 0.08 USD a m²; everything 5.2 min and
+  0.18 USD a m² (medians 4.2 min, 0.15 USD); cloud 7.5 MB a m² (median 6.0), mesh 9.8 MB a m². The viewer's
+  octree is 1.9 × the PLY, the mesh's tiles 1.4 × the GLB. WHAT MOVES IT: the keyframes per m² (pccr, racks filmed
+  from close at 60 frames a second: 8 – 11 a m²; observatorio 1.2) — the open sheds cost a tenth of the dense
+  rooms. TO SAY WITH IT: only Luvre and grupo_electrogeno ran under the pipeline as it stands (F2 and PointDiT
+  off); the other five are the runs of 2026-11-09 … 13 (F2 and PointDiT on, in queues — pccr 2026-08-31's
+  segmentation took 5.5 h of wall time that night against 1.3 h on grupo_electrogeno). pccr 2026-08-31's cloud
+  time is put together from two runs of one day (an estimate inside the estimate). The measuring script was the
+  session's scratch, not in the repo.
 
 ## 1 · ⭐⭐⭐⭐ THE FINAL PIPELINE — USER 2026-11-08 (11:20 CDMX), pccr, main 8cef74f
 *"la cobertura es muy buena, sin errores, sin duplicados, muy muy buen resultado, excelente, que quede este como
