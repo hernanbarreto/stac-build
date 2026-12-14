@@ -1011,6 +1011,29 @@ pipeline final, dejamos terminar todas las sesiones, todas"*. DO NOT TOUCH IT WI
   (the store, the listing, the routes, the tools process writing a volume); the chat's, the commands' and the
   download's own pass. Luvre folded with the new function (0.04 s, quick_check ok, 42 objects): it lists for
   download (776 files, 1,994.7 MB). The backend restarted for it. HIS DOWNLOAD OF LUVRE IN THE BROWSER: pending.
+- ⭐ AN UPLOAD SAYS WHERE IT STANDS (USER 2026-12-14, a 179 MB IFC going up over a hotel's wifi at 45 kB/s to a page
+  that showed nothing for an hour — he sent it twice: "deberia indicar si sube si no sube, si hay error, por que
+  porcentaje va" / "agrega todo lo que corresponde a una aplicacion de este nivel"; and, when the assistant put the
+  file into the session from the pod's own export to spare him the wait: "no quiero que lo pongas vos, lo quiero
+  subir yo correctamente" — taken out again: A FILE HE IS UPLOADING IS HIS TO UPLOAD). 6487bb9:
+  · THE IFC GOES UP IN PARTS — `server/bim_upload_api.py` (open / part / finish / cancel under
+    /api/sessions/{id}/bim_upload). An upload is its file — name, size, date — and its partial
+    `<name>.<size>.<date>.uploading` beside the IFCs (left out of the session's ZIP): the same file sent again — a
+    retry, a reload, a backend restart, a second window — goes on from what the server holds. A part is taken only
+    where the partial ends; the STEP header is checked as soon as it is there; the IFC takes its place by a rename,
+    whole; refused while the session is being downloaded. The one-request route (main.upload_bim) stays for other
+    clients; the page no longer uses it.
+  · THE PAGE — `ui/src/uploads.ts` (XMLHttpRequest: fetch cannot report an upload): bytes sent, speed over the last
+    seconds, time left; a part is ~20 s of the measured link; a dropped link is retried 8 times with a growing
+    wait, each asking the server where the file ends; Cancel removes what was received. `features/UploadRows.tsx`:
+    the row (figures, bar, what is happening, Cancel / Retry / Dismiss) in the BIM panel and in Jobs, counted in
+    the Jobs badge; the same file is not sent twice; the browser asks before leaving a page with an upload in
+    course. THE VIDEO upload keeps its route (whole) and reports the same state; a cut video starts again
+    (declared: not resumable).
+  · TESTED: 5 route tests; the page's engine run in node against the real routes — plain, two cuts in the middle of
+    a part, cancelled, not an IFC, resumed from a partial, an unknown session: the file identical every time.
+    Type-check clean; eslint and the three style checks as before (their findings are older). NOT TRIED IN A
+    BROWSER by the assistant. HIS UPLOAD OF LUVRE'S IFC WITH IT: pending.
 - ⭐ THE IFC IS THE GENRECON MESH CUT BY THE SEGMENTATION (USER 2026-11-17, on the box IFC below: "el IFC de pccr es
   muy grande gordo, no se de donde lo sacaste" / "por que no exportas el genrecon que esta perfecto, para eso
   esta" / "asi debe ser ifc desde la malla genrecon cortada desde la segmentacion, exacto"): `bim/ifc_from_mesh.py`.
