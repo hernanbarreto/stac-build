@@ -89,8 +89,13 @@ cloud only, replace). What it is, over §1's pipeline:
   6.0 min (F4 3.0, F5 0.9 — rung R2 applied, held-out 0.1376 px over 18,662 tracks —, F6 1.3: vote coverage
   40.7 %, 1,665,206 points); VLM 34 concepts, SAM3 303 masklets in 6.1 min → 42 objects over 99.40 % of the
   points; the floor step 2.34° / −22.1 cm, epoch 3. Declared by the run: no keyframe sees the floor under its
-  camera (the per-chunk floor check undecided). HIS EYE on Luvre: pending. The second fallback
-  (`cube_against_walk`) has run on no real session.
+  camera (the per-chunk floor check undecided). HIS EYE on Luvre (USER 2026-12-14, on the flythrough of its GenRecon mesh
+  beside the video — the statue whole, the floor in patches, the hall behind it in loose pieces; the assistant
+  had counted that background against it): "no te olvides que limita a 15m y además son 10 segundos de video con
+  poco solape muchas de las cosas de fondo no reciben la cantidad de paralaje y testigos que pedimos, pero claro
+  que buscamos la estatua y la estatua ahí esta" — the target is there; a background left out by the range and
+  by the vote's witnesses is NOT a defect (as zaragoza's). The second fallback (`cube_against_walk`) has run on
+  no real session.
 
 ## 1 · ⭐⭐⭐⭐ THE FINAL PIPELINE — USER 2026-11-08 (11:20 CDMX), pccr, main 8cef74f
 *"la cobertura es muy buena, sin errores, sin duplicados, muy muy buen resultado, excelente, que quede este como
