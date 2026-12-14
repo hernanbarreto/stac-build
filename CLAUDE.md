@@ -84,7 +84,13 @@ cloud only, replace). What it is, over §1's pipeline:
   Several cubes: the rule and its gauge.json unchanged (grupo_electrogeno's document identical). MEASURED on the
   six sessions, walk seams | cube seams: bufferStop 1.41 | 1.90 %, grupo_electrogeno 0.92 | 0.36, observatorio
   1.43 | 0.82, pccr 08-24 2.06 | 0.98, pccr 08-31 1.48 | 1.02, zaragoza 1.28 | 0.66 — the same order. Luvre:
-  0.88 % (its five seams 0.7–1.5 %). 5 tests. Luvre relaunched with replace OFF and his segmentation choice.
+  0.88 % (its five seams 0.7–1.5 %). 5 tests. Luvre relaunched with replace OFF and his segmentation choice:
+  ✅ the whole pipeline in 2203.4 s, no failure — the first session of one cube through the chain: precision core
+  6.0 min (F4 3.0, F5 0.9 — rung R2 applied, held-out 0.1376 px over 18,662 tracks —, F6 1.3: vote coverage
+  40.7 %, 1,665,206 points); VLM 34 concepts, SAM3 303 masklets in 6.1 min → 42 objects over 99.40 % of the
+  points; the floor step 2.34° / −22.1 cm, epoch 3. Declared by the run: no keyframe sees the floor under its
+  camera (the per-chunk floor check undecided). HIS EYE on Luvre: pending. The second fallback
+  (`cube_against_walk`) has run on no real session.
 
 ## 1 · ⭐⭐⭐⭐ THE FINAL PIPELINE — USER 2026-11-08 (11:20 CDMX), pccr, main 8cef74f
 *"la cobertura es muy buena, sin errores, sin duplicados, muy muy buen resultado, excelente, que quede este como
