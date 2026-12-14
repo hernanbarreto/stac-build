@@ -123,6 +123,13 @@ cloud only, replace). What it is, over §1's pipeline:
   segmentation took 5.5 h of wall time that night against 1.3 h on grupo_electrogeno). pccr 2026-08-31's cloud
   time is put together from two runs of one day (an estimate inside the estimate). The measuring script was the
   session's scratch, not in the repo.
+  ⭐ THE FIGURE TO QUOTE, WITHOUT F2 AND POINTDIT (USER the same day: "sacame un dato teniendo en cuenta que F2 no
+  esta y pointdit tampoco, y un valor, mediano o promedio … un valor estimado aprox"): the five older runs less
+  their own recorded F2, F3 and PointDiT seconds (bufferStop 9.6 min, pccr 08-31 20.0, zaragoza 16.1, observatorio
+  10.5, pccr 08-24 67.6) → 61.5 h over the 735 m²: ≈ 5 MIN AND ≈ 0.17 USD A m² for cloud + segments + mesh (the
+  cloud alone ≈ 2 min, ≈ 0.08 USD); THE CLOUD ≈ 6 MB A m² (the sessions' median), THE MESH ≈ 10 MB A m². Per
+  100 m²: ≈ 8 h of the card, ≈ 17 USD, ≈ 0.6 GB of cloud and 1 GB of mesh. F2 and PointDiT were about 3 % of the
+  time. The older clouds' weight is not corrected for the points PointDiT published.
 
 ## 1 · ⭐⭐⭐⭐ THE FINAL PIPELINE — USER 2026-11-08 (11:20 CDMX), pccr, main 8cef74f
 *"la cobertura es muy buena, sin errores, sin duplicados, muy muy buen resultado, excelente, que quede este como
