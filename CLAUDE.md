@@ -978,6 +978,25 @@ pipeline final, dejamos terminar todas las sesiones, todas"*. DO NOT TOUCH IT WI
   the users' database's, not the ZIP's. NOT TRIED IN A BROWSER
   (the buttons, the browser's own download and resume of a large session through the pod's proxy, the upload's
   progress line) and no real session was uploaded from outside the pod.
+- ⭐ A STORE'S PENDING LOG NEVER STOPS A DOWNLOAD, AND THE CHAT LEAVES NONE (USER 2026-12-14, Luvre's download
+  refused — "scene_r.db-wal holds changes not yet written into its database (41232 bytes) — the session is being
+  written; close it and download again": "que le paso?" / "si, ademas que el chat no deje estos problemas, arregla
+  ambas cosas porque ambas etsan mal" / "que no vuelva a pasar que el chat deje esos problemas, no esta bien").
+  TRACED: an hour before, a question to the chat had cached its scene description in the store; the chat's tools
+  process (and the chat itself) keep the store OPEN, so nobody is ever the database's last connection and SQLite
+  never folds the write-ahead log into the file by itself; closing the session in the page ends no process — the
+  refusal's advice could not be followed. It would have happened on every session the chat had written into.
+  b76121a, both: (1) THE DOWNLOAD — `session_archive.fold_journal` (a TRUNCATE checkpoint, a database in use waited
+  for 5 s): the plan and the link fold every pending log before the session is listed; a database in the middle of
+  a read or a write for the whole wait is still refused, saying so. (2) THE CHAT — `InstanceStore.fold_after_write`
+  / `fold_journal`: a store that stays open folds each small write (a note, a description, a volume) right after
+  its commit; the chat's stores — orchestrator, routes, tools process — are opened that way
+  (`phase5_qa/store_journal.keep_folded`) and fold what an earlier holder left. NEITHER FOLDS UNDER A DOWNLOAD
+  THAT IS BEING READ (a file that changes under it ends it): the write then waits in the log for the chat's next
+  write or the next download. The pipeline's bulk writers are unchanged (the flag is off by default). 8 new tests
+  (the store, the listing, the routes, the tools process writing a volume); the chat's, the commands' and the
+  download's own pass. Luvre folded with the new function (0.04 s, quick_check ok, 42 objects): it lists for
+  download (776 files, 1,994.7 MB). The backend restarted for it. HIS DOWNLOAD OF LUVRE IN THE BROWSER: pending.
 - ⭐ THE IFC IS THE GENRECON MESH CUT BY THE SEGMENTATION (USER 2026-11-17, on the box IFC below: "el IFC de pccr es
   muy grande gordo, no se de donde lo sacaste" / "por que no exportas el genrecon que esta perfecto, para eso
   esta" / "asi debe ser ifc desde la malla genrecon cortada desde la segmentacion, exacto"): `bim/ifc_from_mesh.py`.
