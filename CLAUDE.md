@@ -167,6 +167,22 @@ cloud only, replace). What it is, over §1's pipeline:
   TO QUOTE: points every ~4 – 5 mm; reliable detail ~1 – 2 cm; a measured length within ~1 % once calibrated with
   one known length, ~3 % without. NOT MEASURED: any session against an independent survey (laser, total station);
   a calibrated session's error on lengths that were not used to calibrate.
+  ⭐ THE DRIFT AGAINST THE DISTANCE WALKED (USER the same day: "otro dato que me gustaria tener es el error de
+  distancia recorrida en funcion de la distancia recorrida") — from each session's stored cube graph: the cubes
+  chained by their seams alone (no revisit used) against the cubes as the graph solved them with the revisits'
+  closures; the displacement of every keyframe's camera against the metres walked up to it (in published metres).
+  THE OPEN CHAIN at the end of the walk: observatorio 9 cm in 12.1 m (0.7 %), grupo_electrogeno 28 cm in 33.3 m
+  (0.8 %), bufferStop 16 cm in 12.9 m (1.2 %), zaragoza 17 cm in 11.9 m (1.5 %), pccr 08-31 51 cm in 16.9 m
+  (3.1 %), pccr 08-24 6.9 m in 98.6 m (7.0 %). IT DOES NOT GROW EVENLY — grupo_electrogeno: 1 cm at 5 m, 3 at 10,
+  11 at 15, 17 at 20, 28 cm at 30 m; pccr 08-24: 4 cm at 10 m, then 1.05 m at 15 m (its first door, a blank leaf
+  filling the image), 1.8 m at 20, 2.9 at 30, 5.4 m at 50 m: the drift is made at the weak links (a door crossed
+  with the view blocked, the dark turn, rows of identical racks), not metre by metre. ONCE THE LOOPS ARE CLOSED,
+  what is left at the revisits (median, the closures the graph honours): pccr 08-31 1.9 cm, grupo_electrogeno
+  2.7, pccr 08-24 4.5 (54 % of its 1320 closures honoured), zaragoza 5.7, observatorio 6.0, bufferStop 9.5 cm —
+  centimetres, whatever the distance. TO QUOTE: without loop closure about 1 % of the distance walked (3 – 7 % on
+  the hard interiors); where the walk passes again over what it saw, 2 – 10 cm. AGAINST THE CLOSED SOLUTION, NOT
+  AGAINST A SURVEY: a walk that never revisits keeps the open chain's figure; what F5 does after the graph is not
+  in these numbers.
 
 ## 1 · ⭐⭐⭐⭐ THE FINAL PIPELINE — USER 2026-11-08 (11:20 CDMX), pccr, main 8cef74f
 *"la cobertura es muy buena, sin errores, sin duplicados, muy muy buen resultado, excelente, que quede este como
